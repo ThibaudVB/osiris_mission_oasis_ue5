@@ -1,0 +1,26 @@
+# Dossiers générés par UE5
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.xcodeproj
+*.xcworkspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Fichiers temporaires UE
+*.VC.db
+*.opensdf
+*.sdf
+*.opendb
+*.unsuccessfulbuild
