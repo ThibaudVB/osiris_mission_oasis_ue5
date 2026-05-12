@@ -1,0 +1,23 @@
+{
+  "startTimestamp" : {
+    "timescale" : 1000000000,
+    "value" : 485484596300162
+  },
+  "date" : "2026-04-05T17:10:15Z",
+  "identifier" : "20260405_RigVisage1_2",
+  "frames" : 268,
+  "endTimestamp" : {
+    "timescale" : 1000000000,
+    "value" : 485489047347529
+  },
+  "version" : 1,
+  "calibrated" : false,
+  "endTimecode" : "14:51:29:02.840",
+  "take" : 2,
+  "appVersion" : "v1.6.0 (build 169)",
+  "videoTargetFrameRate" : 60,
+  "deviceModel" : "iPhone18,3",
+  "slate" : "RigVisage1",
+  "startTimecode" : "14:51:24:35.778",
+  "subject" : "iPhone"
+}
