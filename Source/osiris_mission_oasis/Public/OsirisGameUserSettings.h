@@ -5,7 +5,10 @@
 #include "OsirisGameUserSettings.generated.h"
 
 
-// Presets globaux simples
+// ---------------------------------------------------------
+// PRESETS GRAPHIQUES
+// ---------------------------------------------------------
+
 UENUM(BlueprintType)
 enum class EOsirisGraphicsPreset : uint8
 {
@@ -16,24 +19,30 @@ enum class EOsirisGraphicsPreset : uint8
 };
 
 
-// Réglages individuels pour le futur mode "Personnalisé"
+// ---------------------------------------------------------
+// RÉGLAGES GRAPHIQUES INDIVIDUELS
+// ---------------------------------------------------------
+
 UENUM(BlueprintType)
 enum class EOsirisQualitySetting : uint8
 {
-	ViewDistance		 UMETA(DisplayName = "Distance d'affichage"),
-	AntiAliasing		 UMETA(DisplayName = "Anti-Aliasing"),
-	Shadows				 UMETA(DisplayName = "Ombres"),
-	GlobalIllumination	 UMETA(DisplayName = "Illumination globale"),
-	Reflections			 UMETA(DisplayName = "Réflexions"),
-	PostProcessing		 UMETA(DisplayName = "Post-traitement"),
-	Textures			 UMETA(DisplayName = "Textures"),
-	Effects				 UMETA(DisplayName = "Effets"),
-	Foliage				 UMETA(DisplayName = "Végétation"),
-	Shading				 UMETA(DisplayName = "Shading")
+	ViewDistance		UMETA(DisplayName = "Distance d'affichage"),
+	AntiAliasing		UMETA(DisplayName = "Anti-Aliasing"),
+	Shadows				UMETA(DisplayName = "Ombres"),
+	GlobalIllumination	UMETA(DisplayName = "Illumination globale"),
+	Reflections			UMETA(DisplayName = "Réflexions"),
+	PostProcessing		UMETA(DisplayName = "Post-traitement"),
+	Textures			UMETA(DisplayName = "Textures"),
+	Effects				UMETA(DisplayName = "Effets"),
+	Foliage				UMETA(DisplayName = "Végétation"),
+	Shading				UMETA(DisplayName = "Shading")
 };
 
 
-// Modes d'affichage simplifiés
+// ---------------------------------------------------------
+// MODES D'AFFICHAGE
+// ---------------------------------------------------------
+
 UENUM(BlueprintType)
 enum class EOsirisWindowMode : uint8
 {
@@ -43,6 +52,10 @@ enum class EOsirisWindowMode : uint8
 };
 
 
+// ---------------------------------------------------------
+// GAME USER SETTINGS
+// ---------------------------------------------------------
+
 UCLASS(Config = GameUserSettings)
 class OSIRIS_MISSION_OASIS_API UOsirisGameUserSettings : public UGameUserSettings
 {
@@ -50,27 +63,42 @@ class OSIRIS_MISSION_OASIS_API UOsirisGameUserSettings : public UGameUserSetting
 
 public:
 
-	// Récupère directement notre GameUserSettings depuis Blueprint
-	UFUNCTION(BlueprintPure, Category = "Osiris|Graphics")
+	// -----------------------------------------------------
+	// ACCÈS
+	// -----------------------------------------------------
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Settings")
 	static UOsirisGameUserSettings* GetOsirisGameUserSettings();
 
 
-	// PRESETS ------------------------------------------------
+	// -----------------------------------------------------
+	// PRESETS GRAPHIQUES
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
-	void ApplyGraphicsPreset(EOsirisGraphicsPreset Preset);
+	void ApplyGraphicsPreset(
+		EOsirisGraphicsPreset Preset
+	);
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
-	void ApplyGraphicsPresetFromString(const FString& PresetName);
+	void ApplyGraphicsPresetFromString(
+		const FString& PresetName
+	);
 
 
-	// AUTO ---------------------------------------------------
+	// -----------------------------------------------------
+	// DÉTECTION AUTOMATIQUE
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
-	void AutoDetectGraphics(int32 WorkScale = 10);
+	void AutoDetectGraphics(
+		int32 WorkScale = 10
+	);
 
 
-	// QUALITÉ PERSONNALISÉE ---------------------------------
+	// -----------------------------------------------------
+	// QUALITÉ GRAPHIQUE PERSONNALISÉE
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
 	void SetQualitySetting(
@@ -79,8 +107,17 @@ public:
 		bool bApplyImmediately = true
 	);
 
+	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
+	void SetQualitySettingFromString(
+		EOsirisQualitySetting Setting,
+		const FString& LevelName,
+		bool bApplyImmediately = true
+	);
 
-	// RÉSOLUTION ---------------------------------------------
+
+	// -----------------------------------------------------
+	// RÉSOLUTION
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
 	bool SetResolutionFromString(
@@ -89,7 +126,9 @@ public:
 	);
 
 
-	// MODE D'AFFICHAGE ---------------------------------------
+	// -----------------------------------------------------
+	// MODE D'AFFICHAGE
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
 	void SetOsirisWindowMode(
@@ -104,7 +143,9 @@ public:
 	);
 
 
-	// VSYNC --------------------------------------------------
+	// -----------------------------------------------------
+	// VSYNC
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
 	void SetOsirisVSync(
@@ -113,7 +154,9 @@ public:
 	);
 
 
-	// LIMITE FPS --------------------------------------------
+	// -----------------------------------------------------
+	// LIMITE FPS
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
 	void SetOsirisFPSLimit(
@@ -122,7 +165,9 @@ public:
 	);
 
 
-	// ÉCHELLE DE RÉSOLUTION ---------------------------------
+	// -----------------------------------------------------
+	// ÉCHELLE DE RÉSOLUTION
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
 	void SetOsirisResolutionScale(
@@ -131,19 +176,68 @@ public:
 	);
 
 
-	// APPLIQUER / SAUVEGARDER -------------------------------
+	// -----------------------------------------------------
+	// APPLY / SAVE
+	// -----------------------------------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
 	void ApplyAndSaveSettings();
 
-
-	// Confirmation du changement de résolution
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
 	void ConfirmDisplaySettings();
 
-
-	// Annulation du changement de résolution
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
 	void RevertDisplaySettings();
-};
 
+
+	// -----------------------------------------------------
+	// AUDIO - SETTERS
+	// -----------------------------------------------------
+
+	UFUNCTION(BlueprintCallable, Category = "Osiris|Audio")
+	void SetMasterVolume(float Value);
+
+	UFUNCTION(BlueprintCallable, Category = "Osiris|Audio")
+	void SetMusicVolume(float Value);
+
+	UFUNCTION(BlueprintCallable, Category = "Osiris|Audio")
+	void SetSFXVolume(float Value);
+
+
+	// -----------------------------------------------------
+	// AUDIO - GETTERS
+	// -----------------------------------------------------
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Audio")
+	float GetMasterVolume() const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Audio")
+	float GetMusicVolume() const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Audio")
+	float GetSFXVolume() const;
+
+
+	// -----------------------------------------------------
+	// AUDIO - SAVE
+	// -----------------------------------------------------
+
+	UFUNCTION(BlueprintCallable, Category = "Osiris|Audio")
+	void SaveAudioSettings();
+
+
+protected:
+
+	// -----------------------------------------------------
+	// VALEURS AUDIO SAUVEGARDÉES
+	// -----------------------------------------------------
+
+	UPROPERTY(Config)
+	float MasterVolume = 0.8f;
+
+	UPROPERTY(Config)
+	float MusicVolume = 0.6f;
+
+	UPROPERTY(Config)
+	float SFXVolume = 0.75f;
+};

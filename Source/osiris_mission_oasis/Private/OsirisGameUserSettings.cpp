@@ -2,6 +2,10 @@
 #include "Engine/Engine.h"
 
 
+// ---------------------------------------------------------
+// ACCÈS
+// ---------------------------------------------------------
+
 UOsirisGameUserSettings* UOsirisGameUserSettings::GetOsirisGameUserSettings()
 {
 	if (!GEngine)
@@ -9,7 +13,9 @@ UOsirisGameUserSettings* UOsirisGameUserSettings::GetOsirisGameUserSettings()
 		return nullptr;
 	}
 
-	return Cast<UOsirisGameUserSettings>(GEngine->GetGameUserSettings());
+	return Cast<UOsirisGameUserSettings>(
+		GEngine->GetGameUserSettings()
+	);
 }
 
 
@@ -39,6 +45,9 @@ void UOsirisGameUserSettings::ApplyGraphicsPreset(
 	case EOsirisGraphicsPreset::Epic:
 		QualityLevel = 3;
 		break;
+
+	default:
+		return;
 	}
 
 	SetOverallScalabilityLevel(QualityLevel);
@@ -53,7 +62,8 @@ void UOsirisGameUserSettings::ApplyGraphicsPreset(
 void UOsirisGameUserSettings::ApplyGraphicsPresetFromString(
 	const FString& PresetName)
 {
-	const FString Name = PresetName.TrimStartAndEnd().ToUpper();
+	const FString Name =
+		PresetName.TrimStartAndEnd().ToUpper();
 
 	if (Name == TEXT("AUTO"))
 	{
@@ -61,9 +71,13 @@ void UOsirisGameUserSettings::ApplyGraphicsPresetFromString(
 		return;
 	}
 
-	if (Name == TEXT("FAIBLE") || Name == TEXT("LOW"))
+	if (Name == TEXT("BASSE") ||
+		Name == TEXT("FAIBLE") ||
+		Name == TEXT("LOW"))
 	{
-		ApplyGraphicsPreset(EOsirisGraphicsPreset::Low);
+		ApplyGraphicsPreset(
+			EOsirisGraphicsPreset::Low
+		);
 		return;
 	}
 
@@ -71,7 +85,9 @@ void UOsirisGameUserSettings::ApplyGraphicsPresetFromString(
 		Name == TEXT("MOYEN") ||
 		Name == TEXT("MEDIUM"))
 	{
-		ApplyGraphicsPreset(EOsirisGraphicsPreset::Medium);
+		ApplyGraphicsPreset(
+			EOsirisGraphicsPreset::Medium
+		);
 		return;
 	}
 
@@ -81,7 +97,9 @@ void UOsirisGameUserSettings::ApplyGraphicsPresetFromString(
 		Name == TEXT("ELEVE") ||
 		Name == TEXT("HIGH"))
 	{
-		ApplyGraphicsPreset(EOsirisGraphicsPreset::High);
+		ApplyGraphicsPreset(
+			EOsirisGraphicsPreset::High
+		);
 		return;
 	}
 
@@ -89,7 +107,9 @@ void UOsirisGameUserSettings::ApplyGraphicsPresetFromString(
 		Name == TEXT("EPIQUE") ||
 		Name == TEXT("EPIC"))
 	{
-		ApplyGraphicsPreset(EOsirisGraphicsPreset::Epic);
+		ApplyGraphicsPreset(
+			EOsirisGraphicsPreset::Epic
+		);
 	}
 }
 
@@ -98,7 +118,8 @@ void UOsirisGameUserSettings::ApplyGraphicsPresetFromString(
 // AUTO
 // ---------------------------------------------------------
 
-void UOsirisGameUserSettings::AutoDetectGraphics(int32 WorkScale)
+void UOsirisGameUserSettings::AutoDetectGraphics(
+	int32 WorkScale)
 {
 	WorkScale = FMath::Max(1, WorkScale);
 
@@ -164,12 +185,75 @@ void UOsirisGameUserSettings::SetQualitySetting(
 	case EOsirisQualitySetting::Shading:
 		SetShadingQuality(Level);
 		break;
+
+	default:
+		return;
 	}
 
 	if (bApplyImmediately)
 	{
 		ApplySettings(false);
 	}
+}
+
+
+// ---------------------------------------------------------
+// QUALITÉ INDIVIDUELLE DEPUIS TEXTE
+// ---------------------------------------------------------
+
+void UOsirisGameUserSettings::SetQualitySettingFromString(
+	EOsirisQualitySetting Setting,
+	const FString& LevelName,
+	bool bApplyImmediately)
+{
+	const FString Name =
+		LevelName.TrimStartAndEnd().ToUpper();
+
+	int32 Level = INDEX_NONE;
+
+	if (Name == TEXT("BASSE") ||
+		Name == TEXT("FAIBLE") ||
+		Name == TEXT("LOW"))
+	{
+		Level = 0;
+	}
+	else if (Name == TEXT("MOYENNE") ||
+		Name == TEXT("MOYEN") ||
+		Name == TEXT("MEDIUM"))
+	{
+		Level = 1;
+	}
+	else if (Name == TEXT("ÉLEVÉE") ||
+		Name == TEXT("ELEVEE") ||
+		Name == TEXT("ÉLEVÉ") ||
+		Name == TEXT("ELEVE") ||
+		Name == TEXT("HIGH"))
+	{
+		Level = 2;
+	}
+	else if (Name == TEXT("ÉPIQUE") ||
+		Name == TEXT("EPIQUE") ||
+		Name == TEXT("EPIC"))
+	{
+		Level = 3;
+	}
+	else if (Name == TEXT("CINÉMATIQUE") ||
+		Name == TEXT("CINEMATIQUE") ||
+		Name == TEXT("CINEMATIC"))
+	{
+		Level = 4;
+	}
+
+	if (Level == INDEX_NONE)
+	{
+		return;
+	}
+
+	SetQualitySetting(
+		Setting,
+		Level,
+		bApplyImmediately
+	);
 }
 
 
@@ -193,23 +277,32 @@ bool UOsirisGameUserSettings::SetResolutionFromString(
 		return false;
 	}
 
-	WidthString = WidthString.TrimStartAndEnd();
-	HeightString = HeightString.TrimStartAndEnd();
+	WidthString =
+		WidthString.TrimStartAndEnd();
 
-	if (!WidthString.IsNumeric() || !HeightString.IsNumeric())
+	HeightString =
+		HeightString.TrimStartAndEnd();
+
+	if (!WidthString.IsNumeric() ||
+		!HeightString.IsNumeric())
 	{
 		return false;
 	}
 
-	const int32 Width = FCString::Atoi(*WidthString);
-	const int32 Height = FCString::Atoi(*HeightString);
+	const int32 Width =
+		FCString::Atoi(*WidthString);
+
+	const int32 Height =
+		FCString::Atoi(*HeightString);
 
 	if (Width <= 0 || Height <= 0)
 	{
 		return false;
 	}
 
-	SetScreenResolution(FIntPoint(Width, Height));
+	SetScreenResolution(
+		FIntPoint(Width, Height)
+	);
 
 	if (bApplyImmediately)
 	{
@@ -233,15 +326,21 @@ void UOsirisGameUserSettings::SetOsirisWindowMode(
 	switch (Mode)
 	{
 	case EOsirisWindowMode::Fullscreen:
-		SetFullscreenMode(EWindowMode::Fullscreen);
+		SetFullscreenMode(
+			EWindowMode::Fullscreen
+		);
 		break;
 
 	case EOsirisWindowMode::Borderless:
-		SetFullscreenMode(EWindowMode::WindowedFullscreen);
+		SetFullscreenMode(
+			EWindowMode::WindowedFullscreen
+		);
 		break;
 
 	case EOsirisWindowMode::Windowed:
-		SetFullscreenMode(EWindowMode::Windowed);
+		SetFullscreenMode(
+			EWindowMode::Windowed
+		);
 		break;
 
 	default:
@@ -265,7 +364,8 @@ void UOsirisGameUserSettings::SetWindowModeFromString(
 	const FString& ModeName,
 	bool bApplyImmediately)
 {
-	const FString Name = ModeName.TrimStartAndEnd().ToUpper();
+	const FString Name =
+		ModeName.TrimStartAndEnd().ToUpper();
 
 	if (Name == TEXT("PLEIN ÉCRAN") ||
 		Name == TEXT("PLEIN ECRAN") ||
@@ -275,6 +375,7 @@ void UOsirisGameUserSettings::SetWindowModeFromString(
 			EOsirisWindowMode::Fullscreen,
 			bApplyImmediately
 		);
+
 		return;
 	}
 
@@ -286,6 +387,7 @@ void UOsirisGameUserSettings::SetWindowModeFromString(
 			EOsirisWindowMode::Borderless,
 			bApplyImmediately
 		);
+
 		return;
 	}
 
@@ -338,7 +440,7 @@ void UOsirisGameUserSettings::SetOsirisFPSLimit(
 
 
 // ---------------------------------------------------------
-// RESOLUTION SCALE
+// ÉCHELLE DE RÉSOLUTION
 // ---------------------------------------------------------
 
 void UOsirisGameUserSettings::SetOsirisResolutionScale(
@@ -363,7 +465,9 @@ void UOsirisGameUserSettings::SetOsirisResolutionScale(
 		MaxValue
 	);
 
-	SetResolutionScaleValueEx(Percentage);
+	SetResolutionScaleValueEx(
+		Percentage
+	);
 
 	if (bApplyImmediately)
 	{
@@ -401,4 +505,69 @@ void UOsirisGameUserSettings::RevertDisplaySettings()
 {
 	RevertVideoMode();
 	ApplyResolutionSettings(false);
+}
+
+
+// ---------------------------------------------------------
+// AUDIO - SETTERS
+// ---------------------------------------------------------
+
+void UOsirisGameUserSettings::SetMasterVolume(
+	float Value)
+{
+	MasterVolume = FMath::Clamp(
+		Value,
+		0.0f,
+		1.0f
+	);
+}
+
+void UOsirisGameUserSettings::SetMusicVolume(
+	float Value)
+{
+	MusicVolume = FMath::Clamp(
+		Value,
+		0.0f,
+		1.0f
+	);
+}
+
+void UOsirisGameUserSettings::SetSFXVolume(
+	float Value)
+{
+	SFXVolume = FMath::Clamp(
+		Value,
+		0.0f,
+		1.0f
+	);
+}
+
+
+// ---------------------------------------------------------
+// AUDIO - GETTERS
+// ---------------------------------------------------------
+
+float UOsirisGameUserSettings::GetMasterVolume() const
+{
+	return MasterVolume;
+}
+
+float UOsirisGameUserSettings::GetMusicVolume() const
+{
+	return MusicVolume;
+}
+
+float UOsirisGameUserSettings::GetSFXVolume() const
+{
+	return SFXVolume;
+}
+
+
+// ---------------------------------------------------------
+// AUDIO - SAVE
+// ---------------------------------------------------------
+
+void UOsirisGameUserSettings::SaveAudioSettings()
+{
+	SaveSettings();
 }
