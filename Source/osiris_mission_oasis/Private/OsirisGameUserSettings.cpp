@@ -507,6 +507,181 @@ void UOsirisGameUserSettings::RevertDisplaySettings()
 	ApplyResolutionSettings(false);
 }
 
+// ---------------------------------------------------------
+// GRAPHICS - GETTERS
+// ---------------------------------------------------------
+
+FString UOsirisGameUserSettings::GetCurrentResolutionString() const
+{
+	const FIntPoint Resolution = GetScreenResolution();
+
+	return FString::Printf(
+		TEXT("%dx%d"),
+		Resolution.X,
+		Resolution.Y
+	);
+}
+
+
+FString UOsirisGameUserSettings::GetCurrentWindowModeString() const
+{
+	switch (GetFullscreenMode())
+	{
+	case EWindowMode::Fullscreen:
+		return TEXT("PLEIN ÉCRAN");
+
+	case EWindowMode::WindowedFullscreen:
+		return TEXT("BORDERLESS");
+
+	case EWindowMode::Windowed:
+		return TEXT("FENÊTRÉ");
+
+	default:
+		return TEXT("FENÊTRÉ");
+	}
+}
+
+
+FString UOsirisGameUserSettings::GetOverallGraphicsQualityString() const
+{
+	const int32 Level = GetOverallScalabilityLevel();
+
+	switch (Level)
+	{
+	case 0:
+		return TEXT("BASSE");
+
+	case 1:
+		return TEXT("MOYENNE");
+
+	case 2:
+		return TEXT("ÉLEVÉE");
+
+	case 3:
+		return TEXT("ÉPIQUE");
+
+	case 4:
+		return TEXT("CINÉMATIQUE");
+
+	default:
+		return TEXT("PERSONNALISÉ");
+	}
+}
+
+
+FString UOsirisGameUserSettings::GetQualitySettingString(
+	EOsirisQualitySetting Setting) const
+{
+	int32 Level = 0;
+
+	switch (Setting)
+	{
+	case EOsirisQualitySetting::ViewDistance:
+		Level = GetViewDistanceQuality();
+		break;
+
+	case EOsirisQualitySetting::AntiAliasing:
+		Level = GetAntiAliasingQuality();
+		break;
+
+	case EOsirisQualitySetting::Shadows:
+		Level = GetShadowQuality();
+		break;
+
+	case EOsirisQualitySetting::GlobalIllumination:
+		Level = GetGlobalIlluminationQuality();
+		break;
+
+	case EOsirisQualitySetting::Reflections:
+		Level = GetReflectionQuality();
+		break;
+
+	case EOsirisQualitySetting::PostProcessing:
+		Level = GetPostProcessingQuality();
+		break;
+
+	case EOsirisQualitySetting::Textures:
+		Level = GetTextureQuality();
+		break;
+
+	case EOsirisQualitySetting::Effects:
+		Level = GetVisualEffectQuality();
+		break;
+
+	case EOsirisQualitySetting::Foliage:
+		Level = GetFoliageQuality();
+		break;
+
+	case EOsirisQualitySetting::Shading:
+		Level = GetShadingQuality();
+		break;
+
+	default:
+		return TEXT("MOYENNE");
+	}
+
+	switch (Level)
+	{
+	case 0:
+		return TEXT("BASSE");
+
+	case 1:
+		return TEXT("MOYENNE");
+
+	case 2:
+		return TEXT("ÉLEVÉE");
+
+	case 3:
+		return TEXT("ÉPIQUE");
+
+	case 4:
+		return TEXT("CINÉMATIQUE");
+
+	default:
+		return TEXT("MOYENNE");
+	}
+}
+
+
+bool UOsirisGameUserSettings::GetOsirisVSync() const
+{
+	return IsVSyncEnabled();
+}
+
+
+float UOsirisGameUserSettings::GetOsirisFPSLimit() const
+{
+	return GetFrameRateLimit();
+}
+
+
+float UOsirisGameUserSettings::GetOsirisResolutionScale() const
+{
+	float CurrentNormalized;
+	float CurrentValue;
+	float MinValue;
+	float MaxValue;
+
+	GetResolutionScaleInformationEx(
+		CurrentNormalized,
+		CurrentValue,
+		MinValue,
+		MaxValue
+	);
+
+	return CurrentValue;
+}
+
+
+// ---------------------------------------------------------
+// GRAPHICS - SAVE
+// ---------------------------------------------------------
+
+void UOsirisGameUserSettings::SaveGraphicsSettings()
+{
+	SaveSettings();
+}
+
 
 // ---------------------------------------------------------
 // AUDIO - SETTERS
@@ -571,3 +746,35 @@ void UOsirisGameUserSettings::SaveAudioSettings()
 {
 	SaveSettings();
 }
+
+void UOsirisGameUserSettings::SetFPSLimitFromString(const FString& FPSLimit)
+{
+	if (FPSLimit.Equals(TEXT("ILLIMITÉ"), ESearchCase::IgnoreCase))
+	{
+		SetOsirisFPSLimit(0.0f, true);
+		return;
+	}
+
+	FString NumericPart = FPSLimit;
+	NumericPart.ReplaceInline(TEXT(" FPS"), TEXT(""));
+
+	const float FPS = FCString::Atof(*NumericPart);
+
+	if (FPS > 0.0f)
+	{
+		SetOsirisFPSLimit(FPS, true);
+	}
+}
+
+FString UOsirisGameUserSettings::GetFPSLimitString() const
+{
+	const float FPS = GetOsirisFPSLimit();
+
+	if (FPS <= 0.0f)
+	{
+		return TEXT("ILLIMITÉ");
+	}
+
+	return FString::Printf(TEXT("%d FPS"), FMath::RoundToInt(FPS));
+}
+

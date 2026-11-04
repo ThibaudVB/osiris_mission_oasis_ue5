@@ -189,6 +189,41 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
 	void RevertDisplaySettings();
 
+	// -----------------------------------------------------
+    // GRAPHICS - GETTERS
+    // -----------------------------------------------------
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Graphics")
+	FString GetCurrentResolutionString() const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Display")
+	FString GetCurrentWindowModeString() const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Graphics")
+	FString GetOverallGraphicsQualityString() const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Graphics")
+	FString GetQualitySettingString(
+		EOsirisQualitySetting Setting
+	) const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Display")
+	bool GetOsirisVSync() const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Display")
+	float GetOsirisFPSLimit() const;
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Graphics")
+	float GetOsirisResolutionScale() const;
+
+
+	// -----------------------------------------------------
+	// GRAPHICS - SAVE
+	// -----------------------------------------------------
+
+	UFUNCTION(BlueprintCallable, Category = "Osiris|Graphics")
+	void SaveGraphicsSettings();
+
 
 	// -----------------------------------------------------
 	// AUDIO - SETTERS
@@ -224,6 +259,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Osiris|Audio")
 	void SaveAudioSettings();
+
+	UFUNCTION(BlueprintCallable, Category = "Osiris|Display")
+	void SetFPSLimitFromString(const FString& FPSLimit);
+
+	UFUNCTION(BlueprintPure, Category = "Osiris|Display")
+	FString GetFPSLimitString() const;
 
 
 protected:
