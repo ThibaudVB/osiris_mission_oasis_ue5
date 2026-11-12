@@ -1,0 +1,8 @@
+{
+  "original_asset": true,
+  "units": "cm",
+  "lens_direction": "+X",
+  "head_direction": "+Z",
+  "triangles": 2496,
+  "file": "SM_OsirisFlashlight.obj"
+}
