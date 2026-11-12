@@ -1,0 +1,74 @@
+{
+  "source_commit": "0d7f5407",
+  "components": {
+    "CharacterMesh0": {
+      "relative_location": [
+        -20.0,
+        -2.4335937931496687e-07,
+        -96.0
+      ],
+      "relative_rotation": [
+        0.0,
+        -89.99999930282674,
+        0.0
+      ],
+      "relative_scale3d": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "skeletal_mesh_asset": "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple",
+      "visible": false,
+      "hidden_in_game": false,
+      "owner_no_see": true,
+      "only_owner_see": false
+    },
+    "FirstPersonMesh": {
+      "relative_location": [
+        1.0423362095795803e-13,
+        0.0,
+        0.0
+      ],
+      "relative_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "relative_scale3d": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "skeletal_mesh_asset": "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple",
+      "visible": false,
+      "hidden_in_game": false,
+      "owner_no_see": false,
+      "only_owner_see": true
+    },
+    "CameraComponent_0__CCE3C0B4": {
+      "relative_location": [
+        -14.817203709666785,
+        36.214638163636046,
+        -1.80668813376441e-07
+      ],
+      "relative_rotation": [
+        -1.989140671506512e-10,
+        89.99999930169868,
+        -89.99999930084307
+      ],
+      "relative_scale3d": [
+        0.9999996423721562,
+        1.0,
+        1.0
+      ],
+      "visible": true,
+      "hidden_in_game": false,
+      "field_of_view": 90.0,
+      "first_person_field_of_view": 70.0,
+      "first_person_scale": 0.6000000238418579,
+      "enable_first_person_field_of_view": true,
+      "enable_first_person_scale": true,
+      "use_pawn_control_rotation": true
+    }
+  }
+}

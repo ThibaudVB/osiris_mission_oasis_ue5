@@ -117,6 +117,16 @@ void UOsirisFlashlightComponent::UpdateGrip(UStaticMeshComponent* Lamp, USkeleta
         if (Body->DoesSocketExist(TEXT("middle_03_r")) && Body->DoesSocketExist(TEXT("ring_03_r")))
             Center = (Index + Pinky + Body->GetSocketLocation(TEXT("middle_03_r")) + Body->GetSocketLocation(TEXT("ring_03_r"))) * 0.25f;
     }
+    // Calibrate the human lens against the view, rather than the finger spread:
+    // the MetaHuman hand's spread axis has a downward offset in its reference pose.
+    if (Body->GetFName() == TEXT("Body"))
+    {
+        if (const APawn* Pawn = Cast<APawn>(GetOwner()))
+        {
+            const FRotator Aim = Pawn->GetController() ? Pawn->GetControlRotation() : Pawn->GetBaseAimRotation();
+            Forward = Aim.Vector();
+        }
+    }
     FVector Up = FVector::VectorPlaneProject(GetOwner()->GetActorUpVector(), Forward).GetSafeNormal();
     if (Up.IsNearlyZero()) Up = GetOwner()->GetActorRightVector();
     const FQuat Rotation = FRotationMatrix::MakeFromXZ(Forward, Up).ToQuat();
@@ -129,9 +139,10 @@ void UOsirisFlashlightComponent::RefreshPresentation()
 {
     const ACharacter* Character = Cast<ACharacter>(GetOwner());
     const bool bFullBodySkin = Character && VisualBody && VisualBody != Character->GetMesh();
+    UpdateCrouchOwnerVisibility();
     if (WorldFlashlight)
     {
-        WorldFlashlight->SetOwnerNoSee(!bFullBodySkin);
+        WorldFlashlight->SetOwnerNoSee(true);
         WorldFlashlight->SetHiddenInGame(!bEquipped || !VisualBody || !FlashlightMesh);
     }
     if (FirstPersonFlashlight)
@@ -143,12 +154,32 @@ void UOsirisFlashlightComponent::RefreshPresentation()
     }
 }
 
+void UOsirisFlashlightComponent::UpdateCrouchOwnerVisibility()
+{
+    const ACharacter* Character = Cast<ACharacter>(GetOwner());
+    if (!Character || !VisualBody || VisualBody->GetFName() != TEXT("Body")) return;
+    TInlineComponentArray<UPrimitiveComponent*> Parts(GetOwner());
+    for (UPrimitiveComponent* Part : Parts)
+    {
+        if ((Part != VisualBody && !Part->IsAttachedTo(VisualBody))
+            || Part->ComponentHasTag(TEXT("OsirisFlashlightVisual"))
+            || Part->ComponentHasTag(TEXT("OsirisMedkitVisual"))) continue;
+        const TWeakObjectPtr<UPrimitiveComponent> Key(Part);
+        bool* Original = StandingOwnerVisibility.Find(Key);
+        if (!Original) Original = &StandingOwnerVisibility.Add(Key, Part->bOwnerNoSee);
+        // Per-view owner visibility preserves rendering for every other player.
+        Part->SetOwnerNoSee(Character->IsCrouched() || *Original);
+    }
+}
+
 void UOsirisFlashlightComponent::BindEquipmentInput()
 {
     const APawn* Pawn = Cast<APawn>(GetOwner());
     UInputComponent* Input = Pawn ? Pawn->InputComponent : nullptr;
     if (!Pawn || !Pawn->IsLocallyControlled() || !Input || BoundInput.Get() == Input) return;
-    Input->BindKey(EKeys::One, IE_Pressed, this, &UOsirisFlashlightComponent::ToggleEquipped);
+    // Keep the existing robot input; the MetaHuman uses F to change stance.
+    Input->BindKey(VisualBody && VisualBody->GetFName() == TEXT("Body") ? EKeys::F : EKeys::One,
+        IE_Pressed, this, &UOsirisFlashlightComponent::ToggleEquipped);
     BoundInput = Input;
 }
 
@@ -169,6 +200,9 @@ void UOsirisFlashlightComponent::TickComponent(float DeltaTime, ELevelTick TickT
 
 void UOsirisFlashlightComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    for (const auto& Entry : StandingOwnerVisibility)
+        if (UPrimitiveComponent* Part = Entry.Key.Get()) Part->SetOwnerNoSee(Entry.Value);
+    StandingOwnerVisibility.Reset();
     if (WorldFlashlight) WorldFlashlight->DestroyComponent();
     if (FirstPersonFlashlight) FirstPersonFlashlight->DestroyComponent();
     Super::EndPlay(EndPlayReason);

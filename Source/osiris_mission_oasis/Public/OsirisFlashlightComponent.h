@@ -8,6 +8,7 @@ class UInputComponent;
 class USkeletalMeshComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
+class UPrimitiveComponent;
 
 /** Replicated equipment state; each machine attaches its own visuals to the animated hand. */
 UCLASS(ClassGroup=(Osiris), BlueprintType, Blueprintable, meta=(BlueprintSpawnableComponent))
@@ -44,6 +45,7 @@ private:
     bool bWorldGripCalibrated = false;
     bool bFirstPersonGripCalibrated = false;
     TOptional<bool> PendingClientEquip;
+    TMap<TWeakObjectPtr<UPrimitiveComponent>, bool> StandingOwnerVisibility;
 
     UFUNCTION(Server, Reliable) void ServerSetEquipped(bool bNewEquipped);
     UFUNCTION() void OnRep_Equipped();
@@ -52,4 +54,5 @@ private:
     UStaticMeshComponent* CreateVisual(FName Name);
     void UpdateGrip(UStaticMeshComponent* Lamp, USkeletalMeshComponent* Body, bool& bCalibrated);
     void BindEquipmentInput();
+    void UpdateCrouchOwnerVisibility();
 };
