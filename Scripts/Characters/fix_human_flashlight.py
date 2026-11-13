@@ -159,6 +159,8 @@ def apply():
     restore_grip_lengths()
     relaxed_world_pose()
     owner_pose()
+    from close_human_grip import apply as close_flashlight_grip
+    close_flashlight_grip()
     backup(META)
     bp = unreal.load_asset(META)
     graph = B.get_graph(bp, 'AnimGraph')

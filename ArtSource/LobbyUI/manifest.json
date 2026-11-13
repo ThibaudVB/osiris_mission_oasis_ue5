@@ -1,0 +1,178 @@
+[
+  {
+    "name": "T_UI_ReadyButton",
+    "source": "ArtSource/LobbyUI/T_UI_ReadyButton.png",
+    "original_name": "Section Pret.png",
+    "size": [
+      2172,
+      724
+    ],
+    "visible_rect": [
+      51,
+      199,
+      2122,
+      490
+    ],
+    "uv": [
+      0.023480662983425413,
+      0.27486187845303867,
+      0.9769797421731123,
+      0.6767955801104972
+    ],
+    "sha256": "10f5ff53d7a8fc16930e52a0551be77b4c14056880369be96ce4ae30529f9277"
+  },
+  {
+    "name": "T_UI_SelectorField",
+    "source": "ArtSource/LobbyUI/T_UI_SelectorField.png",
+    "original_name": "section map.png",
+    "size": [
+      2172,
+      724
+    ],
+    "visible_rect": [
+      57,
+      214,
+      2116,
+      483
+    ],
+    "uv": [
+      0.026243093922651933,
+      0.2955801104972376,
+      0.9742173112338858,
+      0.6671270718232044
+    ],
+    "sha256": "38cf59be0a9f08a16848194d6f4d4628c30381da9e634ff3b52c54406d4d7691"
+  },
+  {
+    "name": "T_UI_SquareButton",
+    "source": "ArtSource/LobbyUI/T_UI_SquareButton.png",
+    "original_name": "Bouton carré.png",
+    "size": [
+      1415,
+      1112
+    ],
+    "visible_rect": [
+      281,
+      155,
+      1137,
+      991
+    ],
+    "uv": [
+      0.19858657243816255,
+      0.1393884892086331,
+      0.8035335689045936,
+      0.8911870503597122
+    ],
+    "sha256": "2bc8ed4493f0bb74604dc1928d6c6c3d560be54947dd90f715e745a1562bf543"
+  },
+  {
+    "name": "T_UI_RightPanel",
+    "source": "ArtSource/LobbyUI/T_UI_RightPanel.png",
+    "original_name": "Menu droite personnage map difficulté.png",
+    "size": [
+      1025,
+      1535
+    ],
+    "visible_rect": [
+      64,
+      15,
+      963,
+      1496
+    ],
+    "uv": [
+      0.0624390243902439,
+      0.009771986970684038,
+      0.9395121951219512,
+      0.9745928338762215
+    ],
+    "sha256": "f93119d104ca5eff3626d569e60478db19ad2a3adbf95530cacbca27287d5693"
+  },
+  {
+    "name": "T_UI_LaunchActive",
+    "source": "ArtSource/LobbyUI/T_UI_LaunchActive.png",
+    "original_name": "osiris_bouton_lancer_mission_actif.png",
+    "size": [
+      2036,
+      310
+    ],
+    "visible_rect": [
+      16,
+      16,
+      2021,
+      294
+    ],
+    "uv": [
+      0.007858546168958742,
+      0.05161290322580645,
+      0.9926326129666012,
+      0.9483870967741935
+    ],
+    "sha256": "9e80e2d34d6a7c35b1a2c2aa12a0722b4431a8b027b3eb3ac2a5894b681c46b1"
+  },
+  {
+    "name": "T_UI_LaunchWaiting",
+    "source": "ArtSource/LobbyUI/T_UI_LaunchWaiting.png",
+    "original_name": "osiris_bouton_attente_equipe.png",
+    "size": [
+      2035,
+      303
+    ],
+    "visible_rect": [
+      16,
+      15,
+      2020,
+      287
+    ],
+    "uv": [
+      0.007862407862407862,
+      0.04950495049504951,
+      0.9926289926289926,
+      0.9471947194719472
+    ],
+    "sha256": "e17bc030db51273cc7e368c4be703dd8a2e23b4845bf74a9bebf60cb545f86f7"
+  },
+  {
+    "name": "T_UI_HeaderPlate",
+    "source": "ArtSource/LobbyUI/T_UI_HeaderPlate.png",
+    "original_name": "Plaque supérieur avec le logo et le code lobby dessus.png",
+    "size": [
+      2172,
+      724
+    ],
+    "visible_rect": [
+      32,
+      212,
+      2140,
+      473
+    ],
+    "uv": [
+      0.014732965009208104,
+      0.292817679558011,
+      0.9852670349907919,
+      0.6533149171270718
+    ],
+    "sha256": "bfa5272eba845c59073e3b6a354753cd8e35f17baf3a8344b9da9c82cbed02a9"
+  },
+  {
+    "name": "T_UI_CrewCard",
+    "source": "ArtSource/LobbyUI/T_UI_CrewCard.png",
+    "original_name": "Carte ajout de joueur.png",
+    "size": [
+      2172,
+      724
+    ],
+    "visible_rect": [
+      76,
+      130,
+      2097,
+      577
+    ],
+    "uv": [
+      0.034990791896869246,
+      0.17955801104972377,
+      0.9654696132596685,
+      0.7969613259668509
+    ],
+    "sha256": "4074e2dec6818475011e19442a2744e22bf4d5071c49798f2df4ce27df04df1f"
+  }
+]

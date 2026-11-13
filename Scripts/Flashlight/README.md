@@ -35,6 +35,18 @@ cinq angles. Rapport : `Saved/CharacterSetup/HumanPresentation/report.json`.
 
 Les copies `A_FlashlightGrip_Manny` et `A_FlashlightGrip_MetaHuman` apportent une pose de bras droit et de doigts adaptée à une poignée cylindrique. `ABP_Unarmed` et `ABP_Unarmed_Meta` mélangent ce bras avec la locomotion existante via `FlashlightGripAlpha`. La prise tourne la paume de l’autre côté, selon le réglage demandé ; la lentille reste dirigée vers l’avant. Le poignet garde sa rotation de référence ; le coude est plié et la rotation de prise est portée par l’avant-bras entier. Les variantes `_Owner` conservent les longueurs originales des os. Un décalage de cadrage du bras est appliqué uniquement au joueur local après retargeting, pour tenir compte de sa caméra existante. Les observateurs conservent la pose extérieure. `ABP_FP_Copy` ajoute aussi la fermeture des doigts du mannequin en première personne, en conservant son mouvement de bras. Les animations sources restent intactes. Les nouveaux MetaHumans utilisant cet Animation Blueprint héritent de l’équipement ; un squelette différent demande aussi de retargeter cette pose et son Animation Blueprint.
 
+## Prise fermée de Thibaud
+
+`close_human_grip.py` referme les quatre doigts et oppose le pouce autour du
+corps cylindrique de la lampe. La rangée des articulations suit son axe, avec
+un avant-bras relevé et un poignet presque neutre. Les deux poses humaines
+utilisent les proportions de Thibaud. `fix_human_flashlight.py` réapplique cette
+correction après la préparation des poses.
+
+`test_closed_grip.py` vérifie en PIE à deux joueurs l’équipement, le rangement,
+la marche, l’accroupissement et le port du Medkit en même temps que la lampe.
+Les gros plans et le rapport sont écrits dans `Saved/FlashlightGrip/PIE`.
+
 ## Réinstallation
 
 1. Compiler le module C++ du projet puis redémarrer Unreal.
