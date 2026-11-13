@@ -19,6 +19,22 @@ crouched so it clears the floor. The camera and first-person meshes are not
 reconfigured. The case remains visible when crouching hides the owner's skin.
 The right flashlight arm is independent.
 
+The left wrist stays neutral, the fingers close inward around the handle, and
+the thumb opposes the grip. The handle crossbar is aligned with the knuckle row
+and centred inside the fist, for both standing and crouched carry.
+
+**G** drops the item in the second inventory slot (Medkit or fuse). The flashlight
+is kept. The server spawns the original pickup, clears the inventory/HUD flags,
+and moves the item down with swept gravity. It settles without rigid-body bounce
+and can be picked up again by any player with a free slot. Empty-inventory G has
+no effect. The left-arm carry layer fades out when the Medkit is dropped.
+
+After rebuilding C++, run `update_grip_and_drop.py` in Unreal to apply the grip
+and drop-class presets to existing assets. `test_drop_multiplayer.py` checks
+standing/crouched release, downward-only fall, recovery by another player, fuse
+drop, empty G, flashlight preservation, and the return to normal locomotion.
+Reports and captures: `Saved/InventoryDrop/PIE`.
+
 Characters now start with `HasMedKit=false`, consistent with an empty inventory.
 The existing `Revive` function consumes the medkit and now also frees the second
 slot; the carried case disappears on all machines.

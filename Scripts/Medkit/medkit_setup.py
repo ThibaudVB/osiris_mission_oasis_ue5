@@ -1,5 +1,5 @@
 """Import the supplied case and connect it to the existing Medkit inventory."""
-import unreal, pathlib, sys, json, shutil
+import unreal, pathlib, sys, json, shutil, math
 ROOT=pathlib.Path(unreal.Paths.project_dir()).resolve();OUT=ROOT/'Saved/Medkit'
 sys.path.insert(0,str(ROOT/'Scripts/Flashlight'));sys.path.insert(0,str(ROOT/'Scripts/Characters'))
 from install import pin,connect,check,arm_layer
@@ -43,7 +43,7 @@ def import_model():
  mesh.set_material(0,m);unreal.EditorAssetLibrary.save_loaded_asset(mesh)
  (OUT/'mesh.json').write_text(json.dumps({'bounds':str(mesh.get_bounds()),'mesh':mesh.get_path_name()},indent=2))
  return mesh
-def carry_pose():
+def carry_pose(update_graphs=True):
  e=unreal.AnimPoseExtensions;w=unreal.AnimPoseSpaces.WORLD;l=unreal.AnimPoseSpaces.LOCAL
  source=unreal.load_asset('/Game/Characters/Player/MetaHumans_Thibaud/Thibaud/Animation/MM_Idle')
  path=FOLDER+'/A_MedkitCarry_Thibaud'
@@ -52,9 +52,27 @@ def carry_pose():
  for bone,child,direction in [('upperarm_l','lowerarm_l',unreal.Vector(.35,0,-.94)),('lowerarm_l','hand_l',unreal.Vector(.05,.18,-.98))]:
   tr=e.get_bone_pose(pose,bone,w);end=e.get_bone_pose(pose,child,w).translation
   tr.rotation=mul(between(end-tr.translation,direction),tr.rotation);pose=e.set_bone_pose(pose,tr,bone,w)
+ # Keep the wrist neutral, then roll the whole forearm so the palm faces inward
+ # and the knuckle row runs along the suitcase handle, thumb toward the front.
+ hand=e.get_bone_pose(pose,'hand_l',l);hand.rotation=e.get_ref_bone_pose(pose,'hand_l',l).rotation
+ pose=e.set_bone_pose(pose,hand,'hand_l',l)
+ forearm=e.get_bone_pose(pose,'lowerarm_l',w);hand=e.get_bone_pose(pose,'hand_l',w)
+ axis=(hand.translation-forearm.translation).normal()
+ across=e.get_bone_pose(pose,'index_01_l',w).translation-e.get_bone_pose(pose,'pinky_01_l',w).translation
+ current=(across-axis*across.dot(axis)).normal();forward=unreal.Vector(0,1,0);target=(forward-axis*forward.dot(axis)).normal()
+ angle=math.atan2(axis.dot(current.cross(target)),current.dot(target));s=math.sin(angle*.5)
+ forearm.rotation=mul(unreal.Quat(axis.x*s,axis.y*s,axis.z*s,math.cos(angle*.5)),forearm.rotation)
+ pose=e.set_bone_pose(pose,forearm,'lowerarm_l',w)
  for f in ['index','middle','ring','pinky']:
-  for j,angle in [(1,65),(2,80),(3,45)]:
+  for j,angle in [(1,-65),(2,-80),(3,-45)]:
    bone=f'{f}_{j:02d}_l';tr=e.get_bone_pose(pose,bone,l);r=tr.rotation.rotator();r.yaw=angle;tr.rotation=r.quaternion();pose=e.set_bone_pose(pose,tr,bone,l)
+ # Oppose the thumb over the index finger instead of leaving the idle thumb raised.
+ thumb=e.get_bone_pose(pose,'thumb_01_l',w);child=e.get_bone_pose(pose,'thumb_02_l',w).translation
+ target=(e.get_bone_pose(pose,'index_01_l',w).translation+e.get_bone_pose(pose,'index_02_l',w).translation)*.5
+ thumb.rotation=mul(between(child-thumb.translation,target-thumb.translation),thumb.rotation)
+ pose=e.set_bone_pose(pose,thumb,'thumb_01_l',w)
+ for j,angle in [(2,-35),(3,-20)]:
+  bone=f'thumb_{j:02d}_l';tr=e.get_bone_pose(pose,bone,l);r=tr.rotation.rotator();r.yaw=angle;tr.rotation=r.quaternion();pose=e.set_bone_pose(pose,tr,bone,l)
  c=asset.get_editor_property('controller')
  for bone in e.get_bone_names(pose):
   tr=e.get_bone_pose(pose,bone,l);ref=e.get_ref_bone_pose(pose,bone,l)
@@ -62,7 +80,7 @@ def carry_pose():
    c.add_bone_curve(bone,False);assert c.set_bone_track_keys(bone,[ref.translation],[tr.rotation],[ref.scale3d],False)
  unreal.EditorAssetLibrary.save_loaded_asset(asset)
  meta='/Game/Characters/Player/MetaHumans_Thibaud/Thibaud/Animation/ABP_Unarmed_Meta';backup(meta)
- arm_layer(meta,asset,'OsirisMedkit','MedkitCarryAlpha',['clavicle_l'],True)
+ if update_graphs:arm_layer(meta,asset,'OsirisMedkit','MedkitCarryAlpha',['clavicle_l'],True)
  path=FOLDER+'/A_MedkitCarry_Thibaud_Crouch'
  crouch=unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else unreal.EditorAssetLibrary.duplicate_asset(asset.get_path_name(),path)
  hand_rotation=e.get_bone_pose(pose,'hand_l',w).rotation
@@ -75,7 +93,7 @@ def carry_pose():
   tr=e.get_bone_pose(pose,bone,l);ref=e.get_ref_bone_pose(pose,bone,l)
   assert c.set_bone_track_keys(bone,[ref.translation],[tr.rotation],[ref.scale3d],False),bone
  unreal.EditorAssetLibrary.save_loaded_asset(crouch)
- arm_layer(meta,crouch,'OsirisMedkitCrouch','MedkitCrouchAlpha',['clavicle_l'],True)
+ if update_graphs:arm_layer(meta,crouch,'OsirisMedkitCrouch','MedkitCrouchAlpha',['clavicle_l'],True)
 def equipment(mesh):
  path='/Game/FirstPerson/Blueprints/BP_FirstPersonCharacter';backup(path);bp=unreal.load_asset(path)
  ss=unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem);allc=components(bp)
@@ -84,6 +102,9 @@ def equipment(mesh):
   h,reason=ss.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=ss.k2_gather_subobject_data_for_blueprint(bp)[0],new_class=unreal.OsirisMedkitCarryComponent.static_class(),blueprint_context=bp));assert not str(reason),str(reason)
   ss.rename_subobject(h,'MedkitEquipment');comp=unreal.SubobjectDataBlueprintFunctionLibrary.get_object_for_blueprint(unreal.SubobjectDataBlueprintFunctionLibrary.get_data(h),bp)
  comp.set_editor_property('medkit_mesh',mesh)
+ comp.set_is_replicated(True)
+ comp.set_editor_property('medkit_pickup_class',unreal.EditorAssetLibrary.load_blueprint_class('/Game/Items/Medkit/BP_Medkit'))
+ comp.set_editor_property('fuse_pickup_class',unreal.EditorAssetLibrary.load_blueprint_class('/Game/BP_Pickup'))
  unreal.get_default_object(bp.generated_class()).set_editor_property('HasMedKit',False)
  # Consuming the medkit already clears HasMedKit. Also free its inventory slot.
  g=B.get_graph(bp,'Revive');ed=unreal.BlueprintGraphEditor.get_graph_editor(g)

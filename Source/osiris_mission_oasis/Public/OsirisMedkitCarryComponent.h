@@ -7,6 +7,7 @@
 class UStaticMesh;
 class UStaticMeshComponent;
 class USkeletalMeshComponent;
+class UInputComponent;
 
 /** Presents the existing replicated Blueprint HasMedKit inventory item. */
 UCLASS(ClassGroup=(Osiris), BlueprintType, meta=(BlueprintSpawnableComponent))
@@ -21,11 +22,20 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Medkit") FTransform GripAdjustment = FTransform::Identity;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Transient, Category="Medkit") TObjectPtr<UStaticMeshComponent> CarriedMedkit;
     UFUNCTION(BlueprintPure, Category="Medkit") bool IsCarrying() const;
+    /** Release the non-flashlight inventory slot. The server owns the item and its fall. */
+    UFUNCTION(BlueprintCallable, Category="Inventory") void DropInventoryItem();
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Inventory") TSubclassOf<AActor> MedkitPickupClass;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Inventory") TSubclassOf<AActor> FusePickupClass;
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 private:
     UPROPERTY(Transient) TObjectPtr<USkeletalMeshComponent> Body;
     bool bCalibrated = false;
+    bool bDropRequested = false;
+    TWeakObjectPtr<UInputComponent> BoundInput;
+    UFUNCTION(Server, Reliable) void ServerDropInventoryItem();
+    void DropInventoryItemOnServer();
+    void BindDropInput();
     void RefreshPresentation();
 };
