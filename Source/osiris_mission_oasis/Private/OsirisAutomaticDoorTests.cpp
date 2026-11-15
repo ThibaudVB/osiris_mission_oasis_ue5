@@ -44,15 +44,33 @@ bool FOsirisDoorProximityTest::RunTest(const FString& Parameters)
     const FVector Away(0.f, 1500.f, 0.f);
     APawn* First = SpawnPawn(Away);
     Advance(.2f);
+    TestEqual(TEXT("Default travel takes 0.90 seconds"), Door->TravelSeconds, .9f);
+    TestNotNull(TEXT("The fitted bulkhead is loaded"), Door->Frame->GetStaticMesh().Get());
+    TestNotNull(TEXT("The replacement housing is loaded"), Door->Housing->GetStaticMesh().Get());
+    TestNotNull(TEXT("The overhead panel is loaded"), Door->UpperPanel->GetStaticMesh().Get());
+    TestEqual(TEXT("Housing uses its original proportions"), Door->Housing->GetRelativeScale3D(), FVector::OneVector);
     TestEqual(TEXT("Unoccupied door starts closed"), Door->GetOpenAmount(), 0.f);
     TestTrue(TEXT("Closed passage blocks"), Door->PassageBlocker->IsCollisionEnabled());
+    const double ClosedUpperZ = Door->UpperPanel->GetRelativeLocation().Z;
     First->SetActorLocation(FVector(0.f,-240.f,0.f));
     Advance(.4f);
     TestTrue(TEXT("Approach starts a progressive animation"), Door->GetOpenAmount() > 0.f && Door->GetOpenAmount() < 1.f);
-    Advance(1.2f);
+    TestTrue(TEXT("The overhead panel starts to rise"), Door->UpperPanel->GetRelativeLocation().Z > ClosedUpperZ);
+    TestTrue(TEXT("Passage remains blocked until the panels have cleared"), Door->PassageBlocker->IsCollisionEnabled());
+    Advance(.65f);
     TestEqual(TEXT("Door reaches fully open"), Door->GetOpenAmount(), 1.f);
     TestFalse(TEXT("Open passage has no blocker"), Door->PassageBlocker->IsCollisionEnabled());
     TestTrue(TEXT("Leaves retract beyond opening"), Door->RightLeaf->GetRelativeLocation().X > Door->OpeningWidth * .5f);
+    TestTrue(TEXT("Overhead panel clears the opening"),
+        Door->UpperPanel->Bounds.GetBox().Min.Z >= Door->FloorOffset + Door->OpeningHeight);
+    FHitResult Hit;
+    const double CapsuleZ = Door->FloorOffset + 100.f;
+    TestFalse(TEXT("A character capsule fits through the open bulkhead"),
+        World->SweepSingleByChannel(Hit, FVector(45.f, -110.f, CapsuleZ), FVector(45.f, 110.f, CapsuleZ),
+            FQuat::Identity, ECC_Visibility, FCollisionShape::MakeCapsule(42.f, 96.f)));
+    TestTrue(TEXT("The bulkhead seals the former gap beside the door"),
+        World->LineTraceSingleByChannel(Hit, FVector(160.f, -110.f, CapsuleZ), FVector(160.f, 110.f, CapsuleZ), ECC_Visibility)
+            && Hit.GetComponent() == Door->Frame);
     APawn* Second = SpawnPawn(FVector(0.f,200.f,0.f));
     First->SetActorLocation(Away);
     Advance(3.f);

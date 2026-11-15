@@ -18,7 +18,7 @@ struct FOsirisDoorMotion
     UPROPERTY() double StartedAt = 0.;
 };
 
-/** Two-leaf station door. Server owns proximity, clients reproduce the same timed motion. */
+/** Three-panel station door. Server owns proximity, clients reproduce the same timed motion. */
 UCLASS(Blueprintable)
 class OSIRIS_MISSION_OASIS_API AOsirisAutomaticDoor : public AActor
 {
@@ -30,17 +30,19 @@ public:
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<UStaticMeshComponent> Frame;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<UStaticMeshComponent> Housing;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<UStaticMeshComponent> LeftLeaf;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<UStaticMeshComponent> RightLeaf;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<UStaticMeshComponent> UpperPanel;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<UBoxComponent> PassageBlocker;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<UAudioComponent> MotorAudio;
 
-    // Dimensions are local centimetres; the origin matches SM_Doorway_01.
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="90")) float OpeningWidth = 142.f;
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="192")) float OpeningHeight = 222.f;
+    // The blocker and proximity sensor use the bulkhead's maximum clear dimensions in centimetres.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="90")) float OpeningWidth = 190.f;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="192")) float OpeningHeight = 256.f;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door") float FloorOffset = -166.108856f;
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door") float LeafDepth = -15.f;
-    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="0.2")) float TravelSeconds = 1.15f;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door") float LeafDepth = -19.952586f;
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="0.2")) float TravelSeconds = 0.9f;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="0.5")) float CloseDelay = 2.f;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door", meta=(ClampMin="150")) float ApproachDistance = 280.f;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Door") TObjectPtr<USoundBase> OpenSound;
@@ -52,11 +54,15 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> LeftLatch;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> RightLatch;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> CentreLatches;
     UPROPERTY(ReplicatedUsing=OnRep_Motion) FOsirisDoorMotion Motion;
     UFUNCTION() void OnRep_Motion();
     void CheckApproach();
     bool HasPawnInSensor() const;
     void SetOpen(bool bOpen);
+    void FitVisuals();
     void ApplyPose(float Alpha);
     double ServerTime() const;
     FTimerHandle SensorTimer;

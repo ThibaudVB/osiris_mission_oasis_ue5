@@ -18,21 +18,42 @@ AOsirisAutomaticDoor::AOsirisAutomaticDoor()
     SetNetUpdateFrequency(10.f);
     RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
     Frame = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Frame"));
+    Housing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Housing"));
     LeftLeaf = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftLeaf"));
     RightLeaf = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightLeaf"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> FrameAsset(TEXT("/Game/Materials/Sci_fi_hallway/Models/SM_Doorway_01"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> LeafAsset(TEXT("/Game/Materials/Sci_fi_hallway/Models/SM_Door_half_01"));
+    UpperPanel = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("UpperPanel"));
+    LeftLatch = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftLatch"));
+    RightLatch = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightLatch"));
+    CentreLatches = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CentreLatches"));
+
+    // The bulkhead closes the old rectangular aperture around the new housing.
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> FrameAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_Bulkhead"));
     Frame->SetupAttachment(RootComponent);
     Frame->SetStaticMesh(FrameAsset.Object);
     Frame->SetCollisionProfileName(TEXT("BlockAll"));
-    for (UStaticMeshComponent* Leaf : {LeftLeaf.Get(), RightLeaf.Get()})
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> HousingAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_Frame"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> LeftAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_NegativePanel"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RightAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_PositivePanel"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> UpperAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_UpperPanel"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> LeftLatchAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_NegativeLatch"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RightLatchAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_PositiveLatch"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CentreLatchesAsset(TEXT("/Game/FirstPerson/SciFiDoors/ONeal/SM_ONeal_CentreLatches"));
+    Housing->SetStaticMesh(HousingAsset.Object);
+    LeftLeaf->SetStaticMesh(LeftAsset.Object);
+    RightLeaf->SetStaticMesh(RightAsset.Object);
+    UpperPanel->SetStaticMesh(UpperAsset.Object);
+    LeftLatch->SetStaticMesh(LeftLatchAsset.Object);
+    RightLatch->SetStaticMesh(RightLatchAsset.Object);
+    CentreLatches->SetStaticMesh(CentreLatchesAsset.Object);
+    for (UStaticMeshComponent* Part : {Housing.Get(), LeftLeaf.Get(), RightLeaf.Get(), UpperPanel.Get(),
+        LeftLatch.Get(), RightLatch.Get(), CentreLatches.Get()})
     {
-        Leaf->SetupAttachment(RootComponent);
-        Leaf->SetStaticMesh(LeafAsset.Object);
-        Leaf->SetMobility(EComponentMobility::Movable);
-        Leaf->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Leaf->SetGenerateOverlapEvents(false);
-        Leaf->SetCanEverAffectNavigation(false);
+        Part->SetupAttachment(RootComponent);
+        Part->SetMobility(EComponentMobility::Movable);
+        Part->SetCollisionProfileName(TEXT("NoCollision"));
+        Part->SetGenerateOverlapEvents(false);
+        Part->SetCanEverAffectNavigation(false);
     }
     PassageBlocker = CreateDefaultSubobject<UBoxComponent>(TEXT("PassageBlocker"));
     PassageBlocker->SetupAttachment(RootComponent);
@@ -51,17 +72,21 @@ AOsirisAutomaticDoor::AOsirisAutomaticDoor()
     MotorAudio->AttenuationOverrides.OcclusionVolumeAttenuation = 0.35f;
     MotorAudio->AttenuationOverrides.OcclusionLowPassFilterFrequency = 1800.f;
     MotorAudio->SetVolumeMultiplier(0.65f);
+    FitVisuals();
+    ApplyPose(0.f);
 }
 
 void AOsirisAutomaticDoor::OnConstruction(const FTransform& Transform)
 {
     Super::OnConstruction(Transform);
+    FitVisuals();
     ApplyPose(0.f);
 }
 
 void AOsirisAutomaticDoor::BeginPlay()
 {
     Super::BeginPlay();
+    FitVisuals();
     ApplyPose(GetOpenAmount());
     SetActorTickEnabled(!FMath::IsNearlyEqual(GetOpenAmount(), Motion.To));
     if (HasAuthority())
@@ -131,26 +156,48 @@ void AOsirisAutomaticDoor::OnRep_Motion()
     {
         MotorAudio->Stop();
         MotorAudio->SetSound(Motion.To > 0.f ? OpenSound : CloseSound);
-        MotorAudio->Play(Elapsed);
+        const float Pitch = FMath::Clamp(1.15f / TravelSeconds, 0.5f, 2.f);
+        MotorAudio->SetPitchMultiplier(Pitch);
+        MotorAudio->Play(Elapsed * Pitch);
+    }
+}
+
+void AOsirisAutomaticDoor::FitVisuals()
+{
+    // Restore the imported proportions on instances saved with the previous fit.
+    const FVector Origin(0.f, LeafDepth, FloorOffset - 4.f);
+    Frame->SetVisibility(true);
+    Frame->EmptyOverrideMaterials();
+    Frame->SetRelativeLocation(Origin);
+    Housing->SetRelativeLocation(Origin);
+    for (UStaticMeshComponent* Part : {Frame.Get(), Housing.Get(), LeftLeaf.Get(), RightLeaf.Get(), UpperPanel.Get(),
+        LeftLatch.Get(), RightLatch.Get(), CentreLatches.Get()})
+    {
+        Part->SetRelativeScale3D(FVector::OneVector);
+        Part->SetRelativeRotation(FRotator::ZeroRotator);
     }
 }
 
 void AOsirisAutomaticDoor::ApplyPose(float Alpha)
 {
-    const float HalfWidth = OpeningWidth * 0.25f;
+    // The catches withdraw first, then the side panels and the overhead panel slide away.
+    const float Unlatch = FMath::SmoothStep(0.f, .22f, Alpha);
+    const float Slide = FMath::SmoothStep(.18f, 1.f, Alpha);
+    const FVector Origin = Housing->GetRelativeLocation();
+    const float Travel = 105.f * Slide;
+    LeftLeaf->SetRelativeLocation(Origin + FVector(-Travel, 0.f, 0.f));
+    RightLeaf->SetRelativeLocation(Origin + FVector(Travel, 0.f, 0.f));
+    UpperPanel->SetRelativeLocation(Origin + FVector(0.f, 0.f, 128.f * Slide));
+    LeftLatch->SetRelativeLocation(Origin + FVector(-Travel, -2.f * Unlatch, -10.f * Unlatch));
+    RightLatch->SetRelativeLocation(Origin + FVector(Travel, -2.f * Unlatch, -10.f * Unlatch));
+    CentreLatches->SetRelativeLocation(Origin + FVector(-Travel - 7.f * Unlatch * (1.f - Slide), -Unlatch, 0.f));
+
     const float CentreZ = FloorOffset + OpeningHeight * 0.5f;
-    const float Travel = OpeningWidth * 0.5f + 6.f;
-    const FVector Scale(OpeningWidth * 0.5f / 71.170684f, 1.f, OpeningHeight / 219.742248f);
-    LeftLeaf->SetRelativeScale3D(Scale);
-    RightLeaf->SetRelativeScale3D(Scale);
-    RightLeaf->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
-    LeftLeaf->SetRelativeLocation(FVector(-HalfWidth - Alpha * Travel, LeafDepth, CentreZ));
-    RightLeaf->SetRelativeLocation(FVector(HalfWidth + Alpha * Travel, LeafDepth, CentreZ));
     PassageBlocker->SetRelativeLocation(FVector(0.f, LeafDepth, CentreZ));
     PassageBlocker->SetBoxExtent(FVector(OpeningWidth * 0.5f, 12.f, OpeningHeight * 0.5f));
     // Release only after enough clearance for a capsule. During closing, never
     // re-enable the blocker until shut; the sensor reverses any occupied closure.
-    const bool bBlock = Alpha <= KINDA_SMALL_NUMBER || (Motion.To > 0.f && Motion.From == 0.f && Alpha < .65f);
+    const bool bBlock = Alpha <= KINDA_SMALL_NUMBER || (Motion.To > 0.f && Motion.From == 0.f && Slide < .72f);
     PassageBlocker->SetCollisionEnabled(bBlock ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
     MotorAudio->SetRelativeLocation(FVector(0.f, 0.f, CentreZ));
 }

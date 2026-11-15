@@ -51,9 +51,6 @@ else:
         door.set_folder_path('RDC/Portes_Automatiques')
         door.set_editor_property('tags',['OsirisAutomaticDoor_20261105',source.get_name()])
         door.set_editor_property('open_sound',sounds[0]);door.set_editor_property('close_sound',sounds[1])
-        # Preserve any per-instance material overrides on the original fitted frame.
-        for i,material in enumerate(source.static_mesh_component.get_materials()):
-            if material: door.frame.set_material(i,material)
         report.append(dict(original=source.get_name(),label=label,new=door.get_path_name(),location=list(door.get_actor_location().to_tuple()),rotation=list(door.get_actor_rotation().to_tuple())))
     # Keep reversible originals out of the playable map, without collision.
     for source in sources:
