@@ -18,9 +18,11 @@ humaine et ses animations de première personne proviennent du commit d'avant la
 lampe, `0d7f5407` (`Animation/PreFlashlight`, `pre_flashlight_view.json`). Le visage et
 les cheveux restent visibles aux autres joueurs. Le LODSync humain reste au niveau
 détaillé 0 pour stabiliser les yeux et les mèches quand le cadrage change. Les grooms
-ont leurs propres limites de rendu. En première personne, la lampe et la prise
-sont masquées ; les cadrages de mains personnalisés ont été retirés au profit de
-cette première personne historique. L'accroupissement actuel et la commande F
+ont leurs propres limites de rendu. En première personne debout, le corps humain
+utilise désormais la même pose de prise et la même lampe attachée à sa vraie main
+que les observateurs. L'ancien IK local à cibles nulles reste désactivé. La lampe
+est masquée pour le propriétaire accroupi, comme son corps, afin d'éviter un objet
+flottant. La caméra historique, l'accroupissement actuel et la commande F
 sont conservés. Le mannequin garde sa présentation initiale.
 
 `Scripts/Characters/fix_human_flashlight.py` réinstalle uniquement ces réglages humains

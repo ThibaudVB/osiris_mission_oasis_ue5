@@ -142,7 +142,9 @@ void UOsirisFlashlightComponent::RefreshPresentation()
     UpdateCrouchOwnerVisibility();
     if (WorldFlashlight)
     {
-        WorldFlashlight->SetOwnerNoSee(true);
+        // The human uses the same visible body and hand for both views.
+        // The mannequin retains its separate first-person equipment mesh.
+        WorldFlashlight->SetOwnerNoSee(!bFullBodySkin || (Character && Character->IsCrouched()));
         WorldFlashlight->SetHiddenInGame(!bEquipped || !VisualBody || !FlashlightMesh);
     }
     if (FirstPersonFlashlight)

@@ -16,11 +16,11 @@ void UOsirisFlashlightAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     MedkitCrouchAlpha = FMath::FInterpTo(MedkitCrouchAlpha, Medkit && Medkit->IsCarrying() && Character && Character->IsCrouched() ? 1.f : 0.f, FMath::Max(0.f, DeltaSeconds), 10.f);
     const UOsirisFlashlightComponent* Equipment = Owner ? Owner->FindComponentByClass<UOsirisFlashlightComponent>() : nullptr;
     const APawn* Pawn = Cast<APawn>(Owner);
-    // Keep natural locomotion hands for the human's own view. Observers still
-    // see the equipped arm and flashlight; mannequin behavior is unchanged.
-    const bool bHumanOwner = Pawn && Pawn->IsLocallyControlled() && GetSkelMeshComponent()
+    // The visible MetaHuman body needs its equipped grip in the owner's view too.
+    // Its historical first-person IK has no target and must stay inactive.
+    const bool bHumanBody = GetSkelMeshComponent()
         && GetSkelMeshComponent()->GetFName() == TEXT("Body");
-    const float Target = Equipment && Equipment->IsEquipped() && !bHumanOwner ? 1.f : 0.f;
+    const float Target = Equipment && Equipment->IsEquipped() ? 1.f : 0.f;
     if (Pawn && GetSkelMeshComponent())
     {
         const FRotator Aim = Pawn->GetController() ? Pawn->GetControlRotation() : Pawn->GetBaseAimRotation();
@@ -28,6 +28,6 @@ void UOsirisFlashlightAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
         const FVector Axis = GetSkelMeshComponent()->GetComponentQuat().UnrotateVector(-Pawn->GetActorRightVector());
         LookRotation = FQuat(Axis, FMath::DegreesToRadians(Pitch)).Rotator();
     }
-    FlashlightOwnerGripAlpha = FMath::FInterpTo(FlashlightOwnerGripAlpha, Pawn && Pawn->IsLocallyControlled() ? Target : 0.f, FMath::Max(0.f, DeltaSeconds), 10.f);
+    FlashlightOwnerGripAlpha = FMath::FInterpTo(FlashlightOwnerGripAlpha, Pawn && Pawn->IsLocallyControlled() && !bHumanBody ? Target : 0.f, FMath::Max(0.f, DeltaSeconds), 10.f);
     FlashlightGripAlpha = FMath::FInterpTo(FlashlightGripAlpha, Target, FMath::Max(0.f, DeltaSeconds), 10.f);
 }

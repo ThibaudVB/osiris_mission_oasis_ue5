@@ -17,9 +17,12 @@ FOV et animations. Les copies des Animation Blueprints d'origine sont isolées d
 réglages est conservé dans `pre_flashlight_view.json` ; `restore_pre_flashlight_view.py`
 le réapplique sans remplacer les graphes de gameplay et d'accroupissement actuels.
 Les anciens cadrages de mains personnalisés et le rattachement aux yeux ont été retirés.
-La lampe reste masquée pour son propriétaire et visible pour les autres joueurs.
+La pose de prise est maintenant active aussi sur le corps visible du propriétaire.
+La lampe suit sa vraie main animée et reste visible debout. L'ancien IK local dont
+les cibles sont nulles reste désactivé ; la caméra et la pose du mannequin sont conservées.
 Quand Thibaud est accroupi, son corps, ses vêtements, son visage et ses cheveux
-sont masqués uniquement pour son propre joueur via `OwnerNoSee`. Le retour debout
+sont masqués uniquement pour son propre joueur via `OwnerNoSee`, ainsi que sa lampe
+pour éviter un objet flottant sans main visible. Le retour debout
 rétablit leurs réglages de visibilité précédents. Les autres joueurs continuent à
 voir son skin, et les réglages de caméra et d'accroupissement restent inchangés.
 

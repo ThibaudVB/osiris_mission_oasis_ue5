@@ -131,8 +131,8 @@ def tick(dt):
             row['camera_rotation'] = str(camera_component.get_world_rotation())
             row['camera_fov'] = camera_component.field_of_view
             S['samples'].append(row)
-            assert row['local_alpha'] < .05, row
-            assert row['lamp_owner_no_see'], row
+            assert abs(row['local_alpha']-int(equipped)) < .05, row
+            assert row['lamp_owner_no_see'] == (mode == 'crouch'), row
             assert row['fp_visible'] == legacy['components']['FirstPersonMesh']['visible'], row
             assert row['legacy_fp'] and row['camera_parent']=='FirstPersonMesh', row
             assert row['crouched']==(mode=='crouch'), row
