@@ -2,9 +2,58 @@
 #include "AdvancedSessionsLibrary.h"
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/GameStateBase.h"
+#include "Engine/NetDriver.h"
+#include "IPAddress.h"
 
 //General Log
 DEFINE_LOG_CATEGORY(AdvancedSessionsLog);
+
+bool UAdvancedSessionsLibrary::TryJoinLocalPIESession(UObject* WorldContextObject, APlayerController* PlayerController, const FBlueprintSessionResult& SessionResult)
+{
+#if WITH_EDITOR
+	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull);
+	if (!World || World->WorldType != EWorldType::PIE || !PlayerController || !PlayerController->IsLocalController()
+		|| PlayerController->GetWorld() != World || !SessionResult.OnlineResult.IsValid())
+	{
+		return false;
+	}
+	FOnlineSubsystemBPCallHelperAdvanced Helper(TEXT("JoinLocalPIE"), World);
+	Helper.QueryIDFromPlayerController(PlayerController);
+	if (!Helper.IsValid() || Helper.OnlineSub->GetSubsystemName() != FName(TEXT("NULL")))
+	{
+		return false;
+	}
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* Host = Context.World();
+		if (!Host || Host == World || Host->WorldType != EWorldType::PIE || Host->GetNetMode() != NM_ListenServer || !Host->GetNetDriver())
+		{
+			continue;
+		}
+		IOnlineSubsystem* Subsystem = Online::GetSubsystem(Host);
+		IOnlineSessionPtr Sessions = Subsystem ? Subsystem->GetSessionInterface() : nullptr;
+		FNamedOnlineSession* Session = Sessions.IsValid() ? Sessions->GetNamedSession(NAME_GameSession) : nullptr;
+		TSharedPtr<const FInternetAddr> Address = Host->GetNetDriver()->GetLocalAddr();
+		if (!Session || !Session->bHosting || !Session->SessionInfo.IsValid() || !Address.IsValid() || Address->GetPort() <= 0
+			|| Session->GetSessionIdStr() != SessionResult.OnlineResult.GetSessionIdStr())
+		{
+			continue;
+		}
+		IOnlineSessionPtr ClientSessions = Helper.OnlineSub->GetSessionInterface();
+		// NULL completes JoinSession synchronously. Keep its membership handling,
+		// but use the live driver rather than the pre-listen cached port (often 0).
+		if (!ClientSessions.IsValid() || !ClientSessions->JoinSession(*Helper.UserID, NAME_GameSession, SessionResult.OnlineResult))
+		{
+			return false;
+		}
+		const FString URL = FString::Printf(TEXT("127.0.0.1:%d"), Address->GetPort());
+		UE_LOG(AdvancedSessionsLog, Display, TEXT("OSIRIS_PIE_LOCAL_JOIN=%s"), *URL);
+		PlayerController->ClientTravel(URL, TRAVEL_Absolute);
+		return true;
+	}
+#endif
+	return false;
+}
 
 
 bool UAdvancedSessionsLibrary::KickPlayer(UObject* WorldContextObject, APlayerController* PlayerToKick, FText KickReason)

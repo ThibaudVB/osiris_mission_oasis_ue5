@@ -2,6 +2,7 @@
 #include "FindSessionsCallbackProxyAdvanced.h"
 
 #include "Online/OnlineSessionNames.h"
+#include "Engine/World.h"
 
 //////////////////////////////////////////////////////////////////////////
 // UFindSessionsCallbackProxyAdvanced
@@ -43,6 +44,51 @@ void UFindSessionsCallbackProxyAdvanced::Activate()
 		auto Sessions = Helper.OnlineSub->GetSessionInterface();
 		if (Sessions.IsValid())
 		{
+#if WITH_EDITOR
+			// PIE worlds in one editor already have their own session interfaces.
+			// Resolve local LAN hosts without depending on UDP broadcast loopback.
+			UWorld* SearchWorld = GEngine->GetWorldFromContextObject(WorldContextObject.Get(), EGetWorldErrorMode::ReturnNull);
+			if (bUseLAN && SearchWorld && SearchWorld->WorldType == EWorldType::PIE
+				&& Helper.OnlineSub->GetSubsystemName() == FName(TEXT("NULL"))
+				&& SearchSettings.IsEmpty() && !bEmptyServersOnly && !bNonEmptyServersOnly
+				&& !bSecureServersOnly && MinSlotsAvailable == 0
+				&& ServerSearchType != EBPServerPresenceSearchType::DedicatedServersOnly)
+			{
+				TArray<FBlueprintSessionResult> LocalResults;
+				for (const FWorldContext& Context : GEngine->GetWorldContexts())
+				{
+					UWorld* HostWorld = Context.World();
+					if (!HostWorld || HostWorld == SearchWorld || HostWorld->WorldType != EWorldType::PIE
+						|| HostWorld->GetNetMode() != NM_ListenServer || !HostWorld->GetNetDriver())
+					{
+						continue;
+					}
+					IOnlineSubsystem* HostSubsystem = Online::GetSubsystem(HostWorld);
+					IOnlineSessionPtr HostSessions = HostSubsystem ? HostSubsystem->GetSessionInterface() : nullptr;
+					FNamedOnlineSession* HostSession = HostSessions.IsValid() ? HostSessions->GetNamedSession(NAME_GameSession) : nullptr;
+					if (!HostSession || !HostSession->bHosting || !HostSession->SessionInfo.IsValid()
+						|| !HostSession->SessionSettings.bIsLANMatch || !HostSession->SessionSettings.bShouldAdvertise
+						|| HostSession->NumOpenPublicConnections <= 0
+						|| (HostSession->SessionState == EOnlineSessionState::InProgress && !HostSession->SessionSettings.bAllowJoinInProgress))
+					{
+						continue;
+					}
+					FBlueprintSessionResult& Result = LocalResults.AddDefaulted_GetRef();
+					Result.OnlineResult.Session = *HostSession;
+					Result.OnlineResult.PingInMs = 0;
+					if (MaxResults > 0 && LocalResults.Num() >= MaxResults)
+					{
+						break;
+					}
+				}
+				if (!LocalResults.IsEmpty())
+				{
+					UE_LOG(LogOnlineSession, Display, TEXT("OSIRIS_PIE_LOCAL_RESULTS=%d"), LocalResults.Num());
+					OnSuccess.Broadcast(LocalResults);
+					return;
+				}
+			}
+#endif
 			// Re-initialize here, otherwise I think there might be issues with people re-calling search for some reason before it is destroyed
 			bRunSecondSearch = false;
 			bIsOnSecondSearch = false;
@@ -321,11 +367,11 @@ bool UFindSessionsCallbackProxyAdvanced::CompareVariants(const FVariantData &A, 
 		switch (Comparator)
 		{
 		case EOnlineComparisonOpRedux::Equals:
-			return bA == bB; break;
+			return bA == bB;
 		case EOnlineComparisonOpRedux::NotEquals:
-			return bA != bB; break;
+			return bA != bB;
 		default:
-			return false;break;
+			return false;
 		}
 	}
 	case EOnlineKeyValuePairDataType::Double:
@@ -336,19 +382,19 @@ bool UFindSessionsCallbackProxyAdvanced::CompareVariants(const FVariantData &A, 
 		switch (Comparator)
 		{
 		case EOnlineComparisonOpRedux::Equals:
-			return bA == bB; break;
+			return bA == bB;
 		case EOnlineComparisonOpRedux::NotEquals:
-			return bA != bB; break;
+			return bA != bB;
 		case EOnlineComparisonOpRedux::GreaterThanEquals:
-			return (bA == bB || bA > bB); break;
+			return (bA == bB || bA > bB);
 		case EOnlineComparisonOpRedux::LessThanEquals:
-			return (bA == bB || bA < bB); break;
+			return (bA == bB || bA < bB);
 		case EOnlineComparisonOpRedux::GreaterThan:
-			return bA > bB; break;
+			return bA > bB;
 		case EOnlineComparisonOpRedux::LessThan:
-			return bA < bB; break;
+			return bA < bB;
 		default:
-			return false; break;
+			return false;
 		}
 	}
 	case EOnlineKeyValuePairDataType::Float:
@@ -362,19 +408,19 @@ bool UFindSessionsCallbackProxyAdvanced::CompareVariants(const FVariantData &A, 
 		switch (Comparator)
 		{
 		case EOnlineComparisonOpRedux::Equals:
-			return bA == bB; break;
+			return bA == bB;
 		case EOnlineComparisonOpRedux::NotEquals:
-			return bA != bB; break;
+			return bA != bB;
 		case EOnlineComparisonOpRedux::GreaterThanEquals:
-			return (bA == bB || bA > bB); break;
+			return (bA == bB || bA > bB);
 		case EOnlineComparisonOpRedux::LessThanEquals:
-			return (bA == bB || bA < bB); break;
+			return (bA == bB || bA < bB);
 		case EOnlineComparisonOpRedux::GreaterThan:
-			return bA > bB; break;
+			return bA > bB;
 		case EOnlineComparisonOpRedux::LessThan:
-			return bA < bB; break;
+			return bA < bB;
 		default:
-			return false; break;
+			return false;
 		}
 	}
 	case EOnlineKeyValuePairDataType::Int32:
@@ -385,19 +431,19 @@ bool UFindSessionsCallbackProxyAdvanced::CompareVariants(const FVariantData &A, 
 		switch (Comparator)
 		{
 		case EOnlineComparisonOpRedux::Equals:
-			return bA == bB; break;
+			return bA == bB;
 		case EOnlineComparisonOpRedux::NotEquals:
-			return bA != bB; break;
+			return bA != bB;
 		case EOnlineComparisonOpRedux::GreaterThanEquals:
-			return (bA == bB || bA > bB); break;
+			return (bA == bB || bA > bB);
 		case EOnlineComparisonOpRedux::LessThanEquals:
-			return (bA == bB || bA < bB); break;
+			return (bA == bB || bA < bB);
 		case EOnlineComparisonOpRedux::GreaterThan:
-			return bA > bB; break;
+			return bA > bB;
 		case EOnlineComparisonOpRedux::LessThan:
-			return bA < bB; break;
+			return bA < bB;
 		default:
-			return false; break;
+			return false;
 		}
 	}
 	case EOnlineKeyValuePairDataType::Int64:
@@ -408,19 +454,19 @@ bool UFindSessionsCallbackProxyAdvanced::CompareVariants(const FVariantData &A, 
 		switch (Comparator)
 		{
 		case EOnlineComparisonOpRedux::Equals:
-			return bA == bB; break;
+			return bA == bB;
 		case EOnlineComparisonOpRedux::NotEquals:
-			return bA != bB; break;
+			return bA != bB;
 		case EOnlineComparisonOpRedux::GreaterThanEquals:
-			return (bA == bB || bA > bB); break;
+			return (bA == bB || bA > bB);
 		case EOnlineComparisonOpRedux::LessThanEquals:
-			return (bA == bB || bA < bB); break;
+			return (bA == bB || bA < bB);
 		case EOnlineComparisonOpRedux::GreaterThan:
-			return bA > bB; break;
+			return bA > bB;
 		case EOnlineComparisonOpRedux::LessThan:
-			return bA < bB; break;
+			return bA < bB;
 		default:
-			return false; break;
+			return false;
 		}
 	}
 
@@ -432,18 +478,18 @@ bool UFindSessionsCallbackProxyAdvanced::CompareVariants(const FVariantData &A, 
 		switch (Comparator)
 		{
 		case EOnlineComparisonOpRedux::Equals:
-			return bA == bB; break;
+			return bA == bB;
 		case EOnlineComparisonOpRedux::NotEquals:
-			return bA != bB; break;
+			return bA != bB;
 		default:
-			return false; break;
+			return false;
 		}
 	}
 
 	case EOnlineKeyValuePairDataType::Empty:
 	case EOnlineKeyValuePairDataType::Blob:
 	default:
-		return false; break;
+		return false;
 	}
 
 

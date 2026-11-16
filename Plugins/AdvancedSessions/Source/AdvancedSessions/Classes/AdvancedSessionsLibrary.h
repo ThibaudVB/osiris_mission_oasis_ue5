@@ -30,6 +30,11 @@ UCLASS()
 class UAdvancedSessionsLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
+
+public:
+	/** Join an advertised host in this editor using its live listen port. Returns false for other sessions. */
+	UFUNCTION(BlueprintCallable, Category = "Online|AdvancedSessions", meta = (WorldContext = "WorldContextObject"))
+	static bool TryJoinLocalPIESession(UObject* WorldContextObject, APlayerController* PlayerController, const FBlueprintSessionResult& SessionResult);
 public:
 		//********* Session Admin Functions *************//	
 

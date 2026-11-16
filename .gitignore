@@ -18,6 +18,10 @@ Saved/
 .DS_Store
 Thumbs.db
 
+# Caches Python générés par les scripts d'édition
+__pycache__/
+*.py[cod]
+
 # Fichiers temporaires UE
 *.VC.db
 *.opensdf
